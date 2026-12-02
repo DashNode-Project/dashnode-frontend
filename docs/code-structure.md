@@ -223,3 +223,14 @@ referencia visual e histórica. Este archivo describe la estructura profesional 
   - `types.ts`, `messages.ts`, `api.ts` (17 endpoints + `resolveSignedMediaUrl`)
   - `components/UploadDesignPanel.tsx`, `components/AnalysisView.tsx`, `components/DraftsReviewPanel.tsx`
   - `api.test.ts`, `ProjectDesignIntakeTab.test.tsx`
+
+## EP-18 — Asesor de marketing para campañas (HU_DN_11_140 … HU_DN_11_147)
+
+- Ruta: `/proyectos/:projectId/marketing` → `src/features/marketing-advisor/ProjectMarketingTab.tsx` (soporte de deep-link `?story=<id>`).
+- Pestaña `marketing` («Marketing») en `src/features/projects/projectWorkspaceTabs.ts` (`implemented: true`, roles `admin`, `manager`, `developer`).
+- `nginx/default.conf.template`: `client_max_body_size 55m` y `media-src 'self' blob:` en CSP para previews locales y videos firmados.
+- `src/features/marketing-advisor/`:
+  - `types.ts`, `messages.ts`, `api.ts` (12 endpoints + `resolveSignedMediaUrl` + `fetchMarketingMarkdown`)
+  - `components/NewMarketingQueryPanel.tsx` (carga drag & drop 1–3 imágenes/videos, previews seguros `blob:`, modo, idioma, brief y casilla obligatoria)
+  - `components/QueryDetailView.tsx` (banner IA no verificada, análisis visual/video, snapshot inmutable de contexto, sugerencia bilingüe, referencias públicas, validador de cumplimiento, compuerta de reconocimiento + copiar/descargar Markdown y modal de eliminación)
+  - `api.test.ts`, `ProjectMarketingTab.test.tsx`

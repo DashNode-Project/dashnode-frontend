@@ -535,3 +535,15 @@ Backlog con filtros, registro de horas y cambio de estado. Vista Mis tareas. Inv
 - Revisión y edición en línea de campos, criterios (`Dónde`, `Campos`, `Validación`, `Éxito`) y tareas con control optimista (`VERSION_CONFLICT`), indicadores `Editado`, criterios manuales, sugerencia de ubicación con bloqueo por duplicados ≥ 90%, importación por lote con resumen previo (`Idempotency-Key`) y exportación Markdown.
 - Accesos directos integrados desde `projectWorkspaceTabs.ts`, `ProjectBacklogTab.tsx` y `ProjectKnowledgeTab.tsx` (`ButtonLink`).
 - Verificación completa: `npm run typecheck`, `npm run lint`, `npm run format:check`, `node scripts/scan-secrets.mjs`, `npm run build` y `npm run test:coverage` (**64 archivos, 427 tests pasados**, cobertura global Lines **83.60%** / Statements **80.34%** / Functions **79.20%** / Branches **66.73%**).
+
+## EP-18 — Asesor de marketing para campañas (HU_DN_11_140 … HU_DN_11_147)
+
+**Estado:** COMPLETED (frontend) | **Rama:** `feature/ep-18-marketing-advisor-mkt`
+
+- Implementación modular en `src/features/marketing-advisor/` siguiendo estrictamente el sistema visual oscuro de la plantilla `demo/` (`Card`, `Badge`, `Button`, `SectionHeader`, `ProjectModal`, `#12131C` / `#1E1F2B`).
+- Cliente HTTP en `src/features/marketing-advisor/api.ts` con normalizador `resolveSignedMediaUrl()` y descarga/copia autenticada `fetchMarketingMarkdown()`.
+- `NewMarketingQueryPanel.tsx`: validación en cliente de 1–3 archivos (PNG/JPG/WEBP ≤ 5 MB, MP4/WEBM ≤ 25 MB, total ≤ 50 MB), gestión segura de URLs `blob:` vía `useRef`, selector de modo (`Solo imagen / video` vs `Con contexto del proyecto`), idioma (`es`/`en`), contador de brief (`20..2000`) y casilla obligatoria sin datos sensibles.
+- `QueryDetailView.tsx`: banner persistente «Sugerencia generada por IA — no verificada», visualización de adjuntos firmados con `<video><track kind="captions" /></video>`, análisis visual con fotogramas y badge «Reutilizado por hash», selección/vista previa/confirmación inmutable de funcionalidades terminadas, renderizado estructurado de la propuesta bilingüe (mezcla 100%, calendario relativo, KPIs sin metas inventadas, referencias HTTPS con fallback no bloqueante), panel de cumplimiento con compuerta de reconocimiento antes de copiar/descargar Markdown y eliminación RBAC con `ProjectModal`.
+- `ProjectMarketingTab.tsx`: historial paginado (20/página) filtrable por idioma/estado y soporte de deep-link `?story=<id>` desde notificaciones `FEATURE_COMPLETED`.
+- Infraestructura proxy (`nginx/default.conf.template`): `client_max_body_size 55m` y directiva CSP `media-src 'self' blob:`.
+- Verificación completa: `npm run typecheck`, `npm run lint`, `npm run format:check`, `node scripts/scan-secrets.mjs` (282 archivos), `npm run build` (1.06 s) y `vitest run --coverage --maxWorkers=2` (**66 archivos, 434 tests pasados**, cobertura global Lines **84.10%** / Statements **80.75%** / Functions **79.87%** / Branches **67.90%**; módulo `marketing-advisor` en **90.35%** Lines).

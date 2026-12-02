@@ -10,6 +10,7 @@ export type ProjectTabSegment =
   | 'issues'
   | 'conocimiento'
   | 'devops'
+  | 'marketing'
   | 'metricas-ia';
 
 export interface ProjectWorkspaceTab {
@@ -71,6 +72,12 @@ export const PROJECT_WORKSPACE_TABS: ProjectWorkspaceTab[] = [
   {
     segment: 'devops',
     label: 'DevOps',
+    roles: ['admin', 'manager', 'developer'],
+    implemented: true,
+  },
+  {
+    segment: 'marketing',
+    label: 'Marketing',
     roles: ['admin', 'manager', 'developer'],
     implemented: true,
   },

@@ -606,7 +606,7 @@ describe('ProjectDesignIntakeTab (EP-17 HU_DN_10_134..139)', () => {
 
     expect(await screen.findByText('Resultado del análisis visual')).toBeInTheDocument();
     expect(screen.getByText(DESIGN_INTAKE_MESSAGES.accessibilityBadge)).toBeInTheDocument();
-    expect(screen.getByText('Trazabilidad: 100%')).toBeInTheDocument();
+    expect(await screen.findByText('Trazabilidad: 100%')).toBeInTheDocument();
 
     // Edit core fields, criteria, tasks, and placement
     const titleInput = await screen.findByLabelText('Título de la historia');
@@ -726,7 +726,7 @@ describe('ProjectDesignIntakeTab (EP-17 HU_DN_10_134..139)', () => {
 
     // Developer sees restriction hints for validation and import
     expect(await screen.findByText(DESIGN_INTAKE_MESSAGES.onlyAdminManagerValidate)).toBeVisible();
-    expect(screen.getByText(DESIGN_INTAKE_MESSAGES.onlyAdminManagerImport)).toBeVisible();
+    expect(await screen.findByText(DESIGN_INTAKE_MESSAGES.onlyAdminManagerImport)).toBeVisible();
     expect(
       await screen.findByText(/Bloqueado por posible duplicado \(similitud ≥ 90%\)/),
     ).toBeInTheDocument();

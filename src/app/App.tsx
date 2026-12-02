@@ -49,6 +49,7 @@ const ProjectDevOpsTab = lazy(() => import('@/features/devops/ProjectDevOpsTab')
 const ProjectDesignIntakeTab = lazy(
   () => import('@/features/design-intake/ProjectDesignIntakeTab'),
 );
+const ProjectMarketingTab = lazy(() => import('@/features/marketing-advisor/ProjectMarketingTab'));
 const NotificationsPage = lazy(() => import('@/features/notifications/NotificationsPage'));
 
 function PageLoading() {
@@ -120,6 +121,7 @@ export function AppRoutes() {
                         <Route path="metricas-ia" element={<ProjectAiMetricsTab />} />
                         <Route path="devops" element={<ProjectDevOpsTab />} />
                         <Route path="diseno-historias" element={<ProjectDesignIntakeTab />} />
+                        <Route path="marketing" element={<ProjectMarketingTab />} />
                         <Route path="fixes" element={<Navigate to="../issues" replace />} />
                         <Route path=":moduleTab" element={<ProjectModulePlaceholder />} />
                       </Route>
