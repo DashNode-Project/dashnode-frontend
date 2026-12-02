@@ -1466,3 +1466,15 @@ Ruta: `/notificaciones` (`PATHS.notifications`). Código: `src/features/notifica
 |---|---|---|
 | HU_DN_09_128 | Implementado | `ProjectDevOpsTab.tsx`, distintivo Simulado, polling 5 s |
 
+---
+
+## EP-17 — Diseño a historias de usuario (HU_DN_10_134 … HU_DN_10_139)
+
+| HU | Estado | Evidencia |
+|---|---|---|
+| HU_DN_10_134 | Implementado | `UploadDesignPanel.tsx` (1–8 PNG/JPG/WEBP, reordenamiento drag + teclado `Alt+Flechas`, ciclo de vida seguro de `blob:` previews, casilla DIS-08) |
+| HU_DN_10_135 | Implementado | `AnalysisView.tsx` (polling con backoff, pantallas/componentes/estados/flujos, miniaturas firmadas vía `resolveSignedMediaUrl`, etiqueta «Observación del análisis», alerta DIS-11 y validación Admin/Gerente) |
+| HU_DN_10_136 | Implementado | `DraftsReviewPanel.tsx` (borradores con `source_ref` / `inferido`, Fibonacci, MoSCoW, DoR/DoD, tareas y % de trazabilidad) |
+| HU_DN_10_137 | Implementado | Edición en línea de historia, criterios y tareas con `version`, banner `VERSION_CONFLICT`, insignia `Editado`, criterios `manual`, clonar versión, confirmar/descartar e historial |
+| HU_DN_10_138 | Implementado | Sección «Ubicación» con épica/sprint sugeridos, alerta de duplicados ≥ 60%, bloqueo ≥ 90% con «Importar de todos modos» |
+| HU_DN_10_139 | Implementado | Modal de confirmación previa por lote (`Idempotency-Key`), reporte parcial con enlaces al backlog y descarga Markdown por borrador |
