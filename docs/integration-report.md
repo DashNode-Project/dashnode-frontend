@@ -533,3 +533,51 @@ Respuestas: listado `{ items, next_cursor }`, contador `{ count }`, errores `{ e
 | Backend | `ruff check .`, `ruff format --check .`, `mypy .`, `lint-imports`, `scan_secrets.py --all`, `alembic upgrade head --sql` | 0 errores en 415 archivos, 3 contratos arquitectónicos cumplidos, migración 029 verificada | APROBADO |
 | Frontend | `npm run typecheck`, `npm run lint`, `npm run format:check`, `node scripts/scan-secrets.mjs`, `npm run build` | 0 errores TypeScript/ESLint/Prettier, 0 secretos (274 archivos), build Vite exitoso en < 1 s | APROBADO |
 | Frontend | `npm run test:coverage` | 64 suites, **427 tests pasados** (Lines **83.60%**, Statements **80.34%**, Functions **79.20%**, Branches **66.73%**) | APROBADO |
+
+---
+
+## EP-18 — Asesor de marketing para campañas (MKT: HU_DN_11_140 … HU_DN_11_147)
+
+**Ramas:** `feature/ep-18-marketing-advisor-mkt` (backend + frontend).  
+**Ruta SPA:** `/proyectos/:projectId/marketing` (pestaña `Marketing`, comando `CMD-PRJ-MARKETING` y deep-link `?story=<id>` desde notificaciones `FEATURE_COMPLETED`).
+
+### Contrato de Integración API (EP-18 — 12 endpoints)
+
+| Método | Ruta | Rol / Auth | Cliente Frontend (`src/features/marketing-advisor/api.ts`) |
+|---|---|---|---|
+| `POST` | `/api/v1/projects/{p}/marketing/queries` | Miembro activo | `createMarketingQuery` (multipart 1–3 imágenes/videos, brief, modo, idioma, checkbox) |
+| `GET` | `/api/v1/projects/{p}/marketing/queries` | Miembro activo | `listMarketingHistory` (paginado 20/pág., filtros `author_id`, `language`, `status`) |
+| `GET` | `/api/v1/projects/{p}/marketing/queries/{q}` | Miembro activo | `getMarketingQuery` |
+| `DELETE` | `/api/v1/projects/{p}/marketing/queries/{q}` | Autor o Admin | `deleteMarketingQuery` |
+| `GET` | `/api/v1/projects/{p}/marketing/assets/{a}/content` | Miembro + firma HMAC | `resolveSignedMediaUrl` en `QueryDetailView` |
+| `GET` | `/api/v1/projects/{p}/marketing/completed-features` | Miembro activo | `listCompletedFeatures` |
+| `POST` | `/api/v1/projects/{p}/marketing/queries/{q}/context/preview` | Miembro activo | `previewContextSnapshot` |
+| `POST` | `/api/v1/projects/{p}/marketing/queries/{q}/context/confirm` | Miembro activo | `confirmContextSnapshot` |
+| `POST` | `/api/v1/projects/{p}/marketing/queries/{q}/analyze-assets` | Miembro activo | `analyzeMarketingAssets` |
+| `POST` | `/api/v1/projects/{p}/marketing/queries/{q}/suggest` | Miembro activo | `generateMarketingSuggestion` |
+| `POST` | `/api/v1/projects/{p}/marketing/queries/{q}/acknowledge` | Miembro activo | `acknowledgeCompliance` |
+| `GET` | `/api/v1/projects/{p}/marketing/queries/{q}/markdown` | Miembro activo | `fetchMarketingMarkdown` (copiar o descargar `.md`) |
+
+### Matriz de Trazabilidad HU_DN_11_140 … HU_DN_11_147
+
+| Historia de Usuario | Frontend | Backend | Reglas y Criterios Verificados |
+|---|---|---|---|
+| **HU_DN_11_140** | `NewMarketingQueryPanel.tsx` | `CreateMarketingQueryUseCase`, `GetMarketingAssetContentUseCase` | 1–3 PNG/JPG/WEBP (≤ 5 MB) o MP4/WEBM (≤ 25 MB, ≤ 60 s), total ≤ 50 MB, EXIF eliminado, anti-polyglot, brief 20–2000 con redacción PII (MKT-11), checkbox obligatorio y URLs firmadas HMAC. |
+| **HU_DN_11_141** | Sección contexto en `QueryDetailView.tsx` | `ListCompletedFeaturesUseCase`, `PreviewContextSnapshotUseCase`, `ConfirmContextSnapshotUseCase` | Solo historias terminadas (todas tareas `DONE`, ≥ 1 tarea), vista previa exacta (≤ 10 historias, ≤ 12 000 chars) y snapshot inmutable protegido con trigger PG `BEFORE UPDATE`. |
+| **HU_DN_11_142** | Tarjetas de adjuntos en `QueryDetailView.tsx` | `AnalyzeMarketingAssetsUseCase` | Esquema `mkt-asset-v1`, plan 1 fps máx. 30 frames en video, redacción PII, prompt injection detection, reuso por SHA-256 (MKT-13) y cuota diaria (15/día). |
+| **HU_DN_11_143** | Vista estructurada bilingüe en `QueryDetailView.tsx` | `GenerateMarketingSuggestionUseCase` | Esquema `mkt-suggestion-v1` en `es`/`en`, mezcla de canales = 100%, sin montos monetarios ni fechas absolutas (MKT-10), KPIs con línea base a medir, `ai_interactions` (`MARKETING_QUERY`) fail-closed y cuota 10/día. |
+| **HU_DN_11_144** | Referencias públicas en `QueryDetailView.tsx` | `SafeMarketReferenceSearchAdapter` | Máx. 3 URLs HTTPS verificadas anti-SSRF sin descargar medios externos (MKT-01), consulta construida solo con tipo de producto/sector y fallback no bloqueante. |
+| **HU_DN_11_145** | Panel de cumplimiento + compuerta de exportación | `run_bilingual_compliance_validator`, `AcknowledgeComplianceUseCase`, `ExportMarketingMarkdownUseCase` | Hallazgos bilingües ordenados `HIGH` → `MEDIUM`, reconocimiento persistido obligatorio antes de copiar/descargar Markdown determinista con cabecera «no verificada». |
+| **HU_DN_11_146** | Historial lateral paginado + modal eliminar | `ListMarketingHistoryUseCase`, `DeleteMarketingQueryUseCase`, `PurgeExpiredMarketingDataUseCase` | Paginación 20/pág., filtros, eliminación RBAC (autor/Admin) con cascada y auditoría sin contenido (`marketing_query.deleted`), retención 90 d videos / 365 d consultas. |
+| **HU_DN_11_147** | Deep-link `?story=<id>` + tab `Marketing` | `ChangeStoryTaskStatusUseCase`, `NotificationService` (`FEATURE_COMPLETED`), `CMD-PRJ-MARKETING` | Notificación transaccional al completar última tarea, idempotencia diaria, rollback DN-14-01, enlace `/proyectos/{p}/marketing?story={id}` y comando en paleta. |
+
+### Resumen de Quality Gates (EP-18)
+
+| Capa | Validación | Evidencia | Estado |
+|---|---|---|---|
+| Backend | `pytest tests/marketing_advisor -v` | 12 pruebas (dominio, seguridad EXIF/polyglot/60s/SSRF/PII, cumplimiento bilingüe, propiedades Hypothesis de Markdown, E2E HU 140–147, cuotas, IDOR, notificaciones, rollback, purga) | APROBADO |
+| Backend | `pytest tests/integration -v` (PostgreSQL 16 real) | 10 passed, 2 skipped (`030_ep18_marketing_advisor` upgrade/downgrade/upgrade + paridad ORM 0 diffs) | APROBADO |
+| Backend | `pytest --cov=app --cov-fail-under=79.8 -q` | **701 passed, 2 skipped**, cobertura total **80.71%** | APROBADO |
+| Backend | `ruff check`, `ruff format --check`, `mypy app`, `lint-imports`, `scan_secrets.py --all`, `alembic upgrade head --sql` | 0 errores (316 archivos), 3 contratos BR-1/BR-2/BR-4 cumplidos, 0 secretos (482 archivos) | APROBADO |
+| Frontend | `npm run typecheck`, `npm run lint`, `npm run format:check`, `node scripts/scan-secrets.mjs`, `npm run build` | 0 errores TypeScript/ESLint/Prettier, 0 secretos (282 archivos), build Vite exitoso (1.06 s) | APROBADO |
+| Frontend | `vitest run --coverage --maxWorkers=2` | **66 suites, 434 tests pasados** (Lines **84.10%**, Statements **80.75%**, Functions **79.87%**, Branches **67.90%**) | APROBADO |

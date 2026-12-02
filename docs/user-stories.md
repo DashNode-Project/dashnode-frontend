@@ -1478,3 +1478,18 @@ Ruta: `/notificaciones` (`PATHS.notifications`). Código: `src/features/notifica
 | HU_DN_10_137 | Implementado | Edición en línea de historia, criterios y tareas con `version`, banner `VERSION_CONFLICT`, insignia `Editado`, criterios `manual`, clonar versión, confirmar/descartar e historial |
 | HU_DN_10_138 | Implementado | Sección «Ubicación» con épica/sprint sugeridos, alerta de duplicados ≥ 60%, bloqueo ≥ 90% con «Importar de todos modos» |
 | HU_DN_10_139 | Implementado | Modal de confirmación previa por lote (`Idempotency-Key`), reporte parcial con enlaces al backlog y descarga Markdown por borrador |
+
+---
+
+## EP-18 — Asesor de marketing para campañas (HU_DN_11_140 … HU_DN_11_147)
+
+| HU | Estado | Evidencia |
+|---|---|---|
+| HU_DN_11_140 | Implementado | `NewMarketingQueryPanel.tsx` (1–3 PNG/JPG/WEBP ≤ 5 MB o MP4/WEBM ≤ 25 MB, total ≤ 50 MB, brief 20–2000, casilla obligatoria sin datos sensibles, ciclo seguro de vistas previas `blob:`) |
+| HU_DN_11_141 | Implementado | Selección de funcionalidades terminadas en `QueryDetailView.tsx`, vista previa exacta con contador (`≤ 12 000`), confirmación de snapshot inmutable y estado vacío cuando no hay historias terminadas |
+| HU_DN_11_142 | Implementado | Botón «Analizar adjuntos», tarjetas de imagen/video vía `resolveSignedMediaUrl`, mensaje implícito, tono, texto visible redactado, fotogramas clave (`s0..sN`) e insignia «Reutilizado por hash» |
+| HU_DN_11_143 | Implementado | Generación bilingüe `es`/`en` y visualización estructurada de las 8 secciones (resumen, propuesta de valor verificado/hipótesis, audiencias, barras de mezcla 100%, mensajes por canal, piezas creativas, calendario relativo, KPIs y riesgos) con banner fijo «Sugerencia generada por IA — no verificada» |
+| HU_DN_11_144 | Implementado | Opción «Incluir referencias públicas de mercado (máx. 3)», enlaces seguros `target="_blank" rel="noopener noreferrer"` y aviso no bloqueante ante indisponibilidad |
+| HU_DN_11_145 | Implementado | Panel de hallazgos de cumplimiento ordenados por severidad (`HIGH`/`MEDIUM`), casilla + botón «Registrar reconocimiento» que desbloquea «Copiar Markdown» y «Descargar .md» |
+| HU_DN_11_146 | Implementado | Columna lateral de historial paginado (20/página) con filtros de idioma/estado y modal de confirmación `ProjectModal` para eliminación visible solo para autor o Admin |
+| HU_DN_11_147 | Implementado | Pestaña `Marketing` (`/proyectos/:projectId/marketing`), soporte de enlace profundo `?story=<id>` desde notificaciones `FEATURE_COMPLETED` preseleccionando modo contexto y la funcionalidad terminada |
