@@ -4,6 +4,7 @@ export type ProjectTabSegment =
   | 'resumen'
   | 'equipo'
   | 'tareas'
+  | 'diseno-historias'
   | 'sprints'
   | 'reuniones'
   | 'issues'
@@ -34,6 +35,12 @@ export const PROJECT_WORKSPACE_TABS: ProjectWorkspaceTab[] = [
   {
     segment: 'tareas',
     label: 'Tareas',
+    roles: ['admin', 'manager', 'developer'],
+    implemented: true,
+  },
+  {
+    segment: 'diseno-historias',
+    label: 'Diseño a historias',
     roles: ['admin', 'manager', 'developer'],
     implemented: true,
   },

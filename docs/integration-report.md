@@ -482,3 +482,54 @@ Proxy `/api` → backend. Pestaña `/proyectos/:id/sprints`:
 | POST | `/api/v1/notifications/{id}/open` | cookie sesión | `openNotification` + `navigate(route)` si prefijo permitido |
 
 Respuestas: listado `{ items, next_cursor }`, contador `{ count }`, errores `{ error: { code, message, fields } }` con literales del backend (`ENTITY_NOT_AVAILABLE`, `ENTITY_ACCESS_DENIED`, `NOTIFICATION_NOT_FOUND`, `RATE_LIMITED`).
+
+---
+
+## EP-17 — Diseño a historias de usuario (DIS: HU_DN_10_134 … HU_DN_10_139)
+
+**Ramas:** `feature/ep-17-design-intake-dis` (backend + frontend).  
+**Ruta SPA:** `/proyectos/:projectId/diseno-historias` (pestaña del espacio de proyecto + accesos directos desde `ProjectBacklogTab` y `ProjectKnowledgeTab`).
+
+### Contrato de Integración API (EP-17 — 17 endpoints)
+
+| Método | Ruta | Rol / Auth | Cliente Frontend (`src/features/design-intake/api.ts`) |
+|---|---|---|---|
+| `POST` | `/api/v1/projects/{p}/design-intake/uploads` | Miembro activo | `uploadDesignImages` (multipart 1–8 imágenes PNG/JPG/WEBP, checkbox DIS-08) |
+| `GET` | `/api/v1/projects/{p}/design-intake/uploads` | Miembro activo | `listDesignUploads` |
+| `GET` | `/api/v1/projects/{p}/design-intake/images/{img}/content` | Miembro + firma HMAC | `resolveSignedMediaUrl` en `AnalysisView` |
+| `POST` | `/api/v1/projects/{p}/design-intake/uploads/{u}/analyses` | Miembro activo | `startDesignAnalysis` (`202 PENDING` o `200 reused: true`) |
+| `GET` | `/api/v1/projects/{p}/design-intake/analyses/{a}` | Miembro activo | `getDesignAnalysis` (polling con backoff 2 s → 6 s) |
+| `POST` | `/api/v1/projects/{p}/design-intake/analyses/{a}/validate` | Admin o Gerente | `validateDesignAnalysis` |
+| `POST` | `/api/v1/projects/{p}/design-intake/analyses/{a}/reject` | Admin o Gerente | `rejectDesignAnalysis` |
+| `POST` | `/api/v1/projects/{p}/design-intake/analyses/{a}/drafts` | Miembro activo | `generateStoryDrafts` (solo sobre análisis `VALIDATED`) |
+| `GET` | `/api/v1/projects/{p}/design-intake/analyses/{a}/drafts` | Miembro activo | `listStoryDrafts` (`items`, `trace_coverage_percent`, contadores) |
+| `PATCH` | `/api/v1/projects/{p}/design-intake/drafts/{d}` | Autor / Admin / Gerente | `editStoryDraft` (bloqueo optimista `version`, 409 `VERSION_CONFLICT`) |
+| `POST` | `/api/v1/projects/{p}/design-intake/drafts/{d}/confirm` | Autor / Admin / Gerente | `confirmStoryDraft` (`duplicate_override`) |
+| `POST` | `/api/v1/projects/{p}/design-intake/drafts/{d}/discard` | Autor / Admin / Gerente | `discardStoryDraft` |
+| `POST` | `/api/v1/projects/{p}/design-intake/drafts/{d}/clone` | Autor / Admin / Gerente | `cloneStoryDraft` |
+| `GET` | `/api/v1/projects/{p}/design-intake/drafts/{d}/history` | Miembro activo | `getDraftHistory` |
+| `GET` | `/api/v1/projects/{p}/design-intake/drafts/{d}/placement` | Miembro activo | `suggestDraftPlacement` |
+| `POST` | `/api/v1/projects/{p}/design-intake/drafts/import` | Admin o Gerente (`Idempotency-Key`) | `importConfirmedDrafts` |
+| `GET` | `/api/v1/projects/{p}/design-intake/drafts/{d}/markdown` | Miembro activo | `exportDraftMarkdown` (descarga `text/markdown`) |
+
+### Matriz de Trazabilidad HU_DN_10_134 … HU_DN_10_139
+
+| Historia de Usuario | Frontend | Backend | Reglas y Criterios Verificados |
+|---|---|---|---|
+| **HU_DN_10_134** | `UploadDesignPanel.tsx` | `UploadDesignUseCase`, `GetDesignImageContentUseCase` | 1–8 PNG/JPG/WEBP (≤ 5 MB c/u, ≤ 30 MB total, ≤ 40 MP), firma binaria + Pillow, EXIF eliminado, anti-polyglot, miniaturas firmadas HMAC, drag & drop y teclado `Alt+Flechas`, casilla obligatoria DIS-08. |
+| **HU_DN_10_135** | `AnalysisView.tsx`, `ProjectDesignIntakeTab.tsx` | `AnalyzeDesignUseCase`, `ValidateDesignAnalysisUseCase` | Encolado asíncrono con backoff, esquema `dis-analysis-v1`, `NOT_A_UI`, reuso por SHA-256 (DIS-10), alerta DIS-11 habilitando generación tras validación explícita, insignia «Observación del análisis», RBAC Admin/Gerente para validar/rechazar. |
+| **HU_DN_10_136** | `DraftsReviewPanel.tsx` | `GenerateStoryDraftsUseCase`, `ListStoryDraftsUseCase` | Generación textual `dis-draft-v1` sin IDs inventados (DIS-05), trazabilidad `source_ref` / `inferido` / `NO_TRAZABLE`, % de cobertura, Fibonacci (1–13), MoSCoW y tareas técnicas. |
+| **HU_DN_10_137** | `DraftsReviewPanel.tsx` | `EditDraftUseCase`, `ConfirmDraftUseCase`, `DiscardDraftUseCase`, `CloneDraftVersionUseCase`, `GetDraftHistoryUseCase` | Edición en línea con `version` y banner `VERSION_CONFLICT`, insignia `Editado`, criterios `manual` editables, confirmación/descarte, clonación de versión confirmada e historial de auditoría. |
+| **HU_DN_10_138** | Sección «Ubicación» en `DraftsReviewPanel.tsx` | `SuggestPlacementUseCase` (`pg_trgm`) | Sugerencia de épica/sprint (excluyendo `CLOSED`), detección de duplicados por proyecto (≥ 60% alerta, ≥ 90% bloquea hasta «Importar de todos modos»), lectura pura sin mutar backlog. |
+| **HU_DN_10_139** | Modal de importación + descarga Markdown | `ImportDraftsUseCase`, `ExportDraftMarkdownUseCase` | Importación por lote solo Admin/Gerente con `Idempotency-Key`, reporte parcial con enlaces al backlog, numeración concurrente segura `HU_DN_{épica}_{secuencia}` y exportación Markdown determinista (DIS-04). |
+
+### Resumen de Quality Gates (EP-17)
+
+| Capa | Validación | Evidencia | Estado |
+|---|---|---|---|
+| Backend | `pytest tests/design_intake/` | 23 pruebas (dominio, Hypothesis propiedades del renderizador, seguridad EXIF/polyglot/bomba 40MP/inyección visual, golden set 20 mockups, API E2E, IDOR, concurrencia) | APROBADO |
+| Backend | `pytest --cov=app --cov-fail-under=79.8 -q` | 675 passed, 12 skipped, cobertura total **80.89%** | APROBADO |
+| Backend | `scripts/qa_console_ep17_runner.py` | QA live HTTP contra Uvicorn real cubriendo HU 134–139 al 100% | APROBADO |
+| Backend | `ruff check .`, `ruff format --check .`, `mypy .`, `lint-imports`, `scan_secrets.py --all`, `alembic upgrade head --sql` | 0 errores en 415 archivos, 3 contratos arquitectónicos cumplidos, migración 029 verificada | APROBADO |
+| Frontend | `npm run typecheck`, `npm run lint`, `npm run format:check`, `node scripts/scan-secrets.mjs`, `npm run build` | 0 errores TypeScript/ESLint/Prettier, 0 secretos (274 archivos), build Vite exitoso en < 1 s | APROBADO |
+| Frontend | `npm run test:coverage` | 64 suites, **427 tests pasados** (Lines **83.60%**, Statements **80.34%**, Functions **79.20%**, Branches **66.73%**) | APROBADO |

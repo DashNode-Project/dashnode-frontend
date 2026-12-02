@@ -8,6 +8,7 @@ import {
   Eye,
   EyeOff,
   Filter,
+  Layers,
   Pin,
   Plus,
   RotateCcw,
@@ -15,7 +16,9 @@ import {
   Trash2,
   User,
 } from 'lucide-react';
+import { projectTabPath } from '@/app/paths';
 import { Button } from '@/components/ui/Button';
+import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Badge, Card } from '@/components/ui/demo-ui';
 import { useAuth } from '@/features/auth/AuthContext';
 import { useToast } from '@/lib/toast/ToastProvider';
@@ -280,18 +283,28 @@ export default function ProjectKnowledgeTab() {
             Documenta soluciones técnicas, patrones y aprendizajes del equipo.
           </p>
         </div>
-        <Button
-          type="button"
-          onClick={() => {
-            setSelectedEntry(null);
-            setModalMode('create');
-          }}
-          className="gap-2"
-          data-testid="create-doc-button"
-        >
-          <Plus size={16} />
-          Nueva entrada
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <ButtonLink
+            to={projectTabPath(projectId, 'diseno-historias')}
+            variant="secondary"
+            className="gap-1.5"
+          >
+            <Layers size={15} aria-hidden="true" />
+            Diseño a historias
+          </ButtonLink>
+          <Button
+            type="button"
+            onClick={() => {
+              setSelectedEntry(null);
+              setModalMode('create');
+            }}
+            className="gap-2"
+            data-testid="create-doc-button"
+          >
+            <Plus size={16} />
+            Nueva entrada
+          </Button>
+        </div>
       </div>
 
       {/* Subtabs for Manager and Admin */}

@@ -14,7 +14,7 @@ import { Button } from '@/components/ui/Button';
 import { IconActionButton } from '@/components/ui/IconActionButton';
 import { TextField } from '@/components/ui/TextField';
 import { Avatar } from '@/components/ui/demo-ui';
-import { projectStoryReaderPath } from '@/app/paths';
+import { projectStoryReaderPath, projectTabPath } from '@/app/paths';
 import { listProjectMembers, type ProjectMemberRow } from '@/features/projects/api';
 import { ProjectModal } from '@/features/projects/ProjectModal';
 import { useAuth } from '@/features/auth/AuthContext';
@@ -355,15 +355,26 @@ export default function ProjectBacklogTab() {
             <p className="text-xs text-[#9CA3AF]">Gestiona historias, tareas y estimaciones</p>
           </div>
         </div>
-        <Button
-          type="button"
-          size="sm"
-          variant="secondary"
-          onClick={() => navigate(`${projectStoryReaderPath(project.id)}?layout=all`)}
-        >
-          <BookOpen size={15} className="mr-1.5" aria-hidden />
-          Ver detalle de todas las HU
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            size="sm"
+            variant="secondary"
+            onClick={() => navigate(projectTabPath(project.id, 'diseno-historias'))}
+          >
+            <Layers size={15} className="mr-1.5" aria-hidden />
+            Diseño a historias
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="secondary"
+            onClick={() => navigate(`${projectStoryReaderPath(project.id)}?layout=all`)}
+          >
+            <BookOpen size={15} className="mr-1.5" aria-hidden />
+            Ver detalle de todas las HU
+          </Button>
+        </div>
       </div>
       <div className="grid gap-3 md:grid-cols-3">
         <label className="text-xs text-[#9CA3AF]">

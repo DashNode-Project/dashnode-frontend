@@ -214,3 +214,12 @@ referencia visual e histórica. Este archivo describe la estructura profesional 
   - `useNotificationPolling.ts`: sondeo cada 30 s, refresco al recuperar foco, pausa con `document.hidden`.
   - `NotificationBell.tsx`, `NotificationList.tsx`, `NotificationsPage.tsx`, `messages.ts`, `types.ts`.
   - `formatUnreadBadge.test.ts`, `api.test.ts`.
+
+## EP-17 — Diseño a historias de usuario (HU_DN_10_134 … HU_DN_10_139)
+
+- Ruta: `/proyectos/:projectId/diseno-historias` → `src/features/design-intake/ProjectDesignIntakeTab.tsx`.
+- Pestaña `diseno-historias` en `projectWorkspaceTabs.ts` (`implemented: true`) + enlaces directos desde `ProjectBacklogTab.tsx` y `ProjectKnowledgeTab.tsx` (`ButtonLink`).
+- `src/features/design-intake/`:
+  - `types.ts`, `messages.ts`, `api.ts` (17 endpoints + `resolveSignedMediaUrl`)
+  - `components/UploadDesignPanel.tsx`, `components/AnalysisView.tsx`, `components/DraftsReviewPanel.tsx`
+  - `api.test.ts`, `ProjectDesignIntakeTab.test.tsx`

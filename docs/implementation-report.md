@@ -523,3 +523,15 @@ Backlog con filtros, registro de horas y cambio de estado. Vista Mis tareas. Inv
 | HU_DN_09_123 | `useNotificationPolling` (30 s, foco, pausa en pestaña oculta) | Manual + hook en campana y página |
 
 - Ruta completa: `/notificaciones` → `NotificationsPage.tsx`.
+
+## EP-17 — Diseño a historias de usuario (HU_DN_10_134 … HU_DN_10_139)
+
+**Estado:** COMPLETED (frontend) | **Rama:** `feature/ep-17-design-intake-dis`
+
+- Implementación modular en `src/features/design-intake/` siguiendo estrictamente el sistema visual oscuro de la plantilla `demo/` (`Card`, `Badge`, `Button`, `ButtonLink`, `SectionHeader`, `ProjectModal`, `#12131C` / `#1E1F2B`).
+- Cliente API en `src/features/design-intake/api.ts` alineado con `env.apiBaseUrl` (`/projects/:projectId/design-intake/*`) y normalizador `resolveSignedMediaUrl()` para miniaturas e imágenes firmadas sin prefijo duplicado.
+- Carga múltiple en `UploadDesignPanel.tsx` con vista previa numerada, manejo seguro del ciclo de vida de URLs `blob:` (sin revocar vistas previas activas al reordenar o agregar imágenes), arrastre + teclado (`Alt+Arrow`), validación de formatos/tamaños y casilla obligatoria DIS-08.
+- Polling de análisis con backoff real (`2 s → 6 s`), inspección por pantalla con resaltado de componente y etiquetas «Observación del análisis», alerta DIS-11 que habilita generación tras validación humana explícita de Admin/Gerente.
+- Revisión y edición en línea de campos, criterios (`Dónde`, `Campos`, `Validación`, `Éxito`) y tareas con control optimista (`VERSION_CONFLICT`), indicadores `Editado`, criterios manuales, sugerencia de ubicación con bloqueo por duplicados ≥ 90%, importación por lote con resumen previo (`Idempotency-Key`) y exportación Markdown.
+- Accesos directos integrados desde `projectWorkspaceTabs.ts`, `ProjectBacklogTab.tsx` y `ProjectKnowledgeTab.tsx` (`ButtonLink`).
+- Verificación completa: `npm run typecheck`, `npm run lint`, `npm run format:check`, `node scripts/scan-secrets.mjs`, `npm run build` y `npm run test:coverage` (**64 archivos, 427 tests pasados**, cobertura global Lines **83.60%** / Statements **80.34%** / Functions **79.20%** / Branches **66.73%**).
