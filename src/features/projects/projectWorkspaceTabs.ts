@@ -4,11 +4,13 @@ export type ProjectTabSegment =
   | 'resumen'
   | 'equipo'
   | 'tareas'
+  | 'diseno-historias'
   | 'sprints'
   | 'reuniones'
   | 'issues'
   | 'conocimiento'
   | 'devops'
+  | 'marketing'
   | 'metricas-ia';
 
 export interface ProjectWorkspaceTab {
@@ -38,6 +40,12 @@ export const PROJECT_WORKSPACE_TABS: ProjectWorkspaceTab[] = [
     implemented: true,
   },
   {
+    segment: 'diseno-historias',
+    label: 'Diseño a historias',
+    roles: ['admin', 'manager', 'developer'],
+    implemented: true,
+  },
+  {
     segment: 'sprints',
     label: 'Sprints',
     roles: ['admin', 'manager', 'developer'],
@@ -53,7 +61,7 @@ export const PROJECT_WORKSPACE_TABS: ProjectWorkspaceTab[] = [
     segment: 'issues',
     label: 'Issues',
     roles: ['admin', 'manager', 'developer'],
-    implemented: false,
+    implemented: true,
   },
   {
     segment: 'conocimiento',
@@ -65,13 +73,19 @@ export const PROJECT_WORKSPACE_TABS: ProjectWorkspaceTab[] = [
     segment: 'devops',
     label: 'DevOps',
     roles: ['admin', 'manager', 'developer'],
-    implemented: false,
+    implemented: true,
+  },
+  {
+    segment: 'marketing',
+    label: 'Marketing',
+    roles: ['admin', 'manager', 'developer'],
+    implemented: true,
   },
   {
     segment: 'metricas-ia',
     label: 'Métricas de IA',
     roles: ['admin', 'manager'],
-    implemented: false,
+    implemented: true,
   },
 ];
 
